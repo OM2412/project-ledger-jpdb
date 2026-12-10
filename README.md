@@ -1,2 +1,83 @@
-# project-ledger-jpdb
-Project Management Form built with HTML, CSS, JavaScript and JsonPowerDB. Explicit form states, validation, local demo and automated tests.
+# Project Ledger
+
+A focused Project Management Form for the Login2Xplore **Introduction to JsonPowerDB – V2.0** micro-project. It stores the five required fields in `COLLEGE-DB` / `PROJECT-TABLE` and uses `Project-ID` as the primary key.
+
+Prepared for **Om Singh Jadon** as an AI-assisted learning project. Review the implementation, run it against your own development account, and understand it before submitting. Course videos and selection quizzes are not completed by this repository.
+
+## Current status
+
+**Prototype: 17/17 automated domain/API tests passed on 10 December 2026 (Node.js 24). Live integration is pending a developer account and connection token.** The labelled local demo uses temporary, in-memory sample records; it is not evidence of a successful JsonPowerDB integration. No performance, hiring, course-completion or production-readiness claims are made.
+
+## Run locally
+
+No framework, package install or build step is needed. Use Python 3 and a modern browser:
+
+```sh
+python3 -m http.server 8080 --bind 127.0.0.1
+```
+
+Open `http://127.0.0.1:8080`. Serve over HTTP rather than double-clicking `index.html`, because the app uses ES modules. Alternatively run `npm start`. To run the unit tests, use Node.js 20+ and `npm test`.
+
+## Live setup
+
+1. Complete developer registration at https://api.jsonpowerdb.com:5567/user/index.html. This is separate from the Labs course login.
+2. Complete the registration CAPTCHA and any required password change yourself.
+3. Follow the course's token instructions in your developer dashboard.
+4. Open **Connection settings**, enter your own development token and choose **Use token**. This only configures the token; the first ID lookup verifies API access.
+5. Work only with disposable test data. The token lives in a JavaScript variable for this page lifetime, not in source code, cookies, localStorage, sessionStorage, a URL or the demo data.
+6. Do not commit a token or include it in screenshots, videos, README examples or support logs.
+
+The fixed HTTPS host matches the account verified in the user's developer dashboard on 10 December 2026: `https://api.jsonpowerdb.com:5567`. The course mentions a different host (`api.login2explore.com:5577`); credentials and tokens must match their own server. This app cannot resolve account access, CORS, certificate or token-permission problems on behalf of the provider. Do not bypass browser certificate warnings.
+
+## Scope of functionality
+
+| State | Enabled fields | Enabled form controls |
+| --- | --- | --- |
+| Initial/reset | Project ID only | None |
+| Looking up / writing | None | None |
+| New ID | Project details; ID locked | Save, Reset |
+| Existing ID | Project details; ID locked | Update, Reset |
+
+Enter an ID and press **Enter**, or leave the ID field. A successful save or update clears all fields and focuses Project ID. A failed write retains the entered data. The app explicitly warns about uncertain network outcomes: look the ID up again before retrying a write.
+
+Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`, `Deadline`. Validation includes trimmed non-empty values, length limits, real calendar dates and deadline ordering. IDs remain case-sensitive. The calendar-day hint is calculated from the current form, not invented analytics.
+
+## Engineering decisions
+
+- **Explicit UI modes:** `idle`, `create`, `edit`, with a busy flag. No guessing a record's existence after a network or generic API error.
+- **Asynchronous requests:** `fetch` with an AbortController timeout keeps the interface responsive. No synchronous AJAX or third-party script dependency.
+- **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. These are the documented conditional modes, avoiding the default blind-upsert behavior and relying on the server's primary-key rules. Live behavior is not yet verified. Course PUT/UPDATE concepts should still be studied independently.
+- **Small modules:** `domain.js` handles validation/state rules; `api.js` owns database requests and a separate demo adapter; `app.js` connects them to the UI.
+- **Accessible basics:** native labels, keyboard operation, focus management, disabled states, a skip link, live status messages and field-level errors. No formal accessibility audit has been performed.
+- **Visible demo boundary:** demo mode is explicitly labelled, does not call the API and does not silently replace a failed live connection.
+- **Safe rendering:** messages and data are assigned through `textContent`/input values, not HTML interpolation. Raw server errors and tokens are not displayed or logged.
+
+## Benefits of using JsonPowerDB
+
+For this assignment, its JSON/REST interface lets the form work directly with the database without an application server. The same request model covers indexed retrieval and conditional writes. This makes it practical to learn form-to-database flows with a small codebase; it does not remove the need for authentication, validation or access controls in a deployed product.
+
+## Limitations and honest evaluation
+
+- Live create/read/update/reload verification is outstanding. Tests use mocked HTTP responses and a separate demo adapter.
+- UI layout, keyboard behavior and mobile rendering still need real-browser verification before submission.
+- A client-side token is visible to the page's user and browser tools. This is an educational development client, not a public multi-user app. A production version would require appropriate server-side credential isolation and per-user authorization.
+- There is no change-version/optimistic-concurrency feature; another editor could overwrite a record between lookup and update. A larger system would need a provider-supported version check.
+- This micro-project intentionally does not add delete, dashboards with fabricated statistics, AI features or unrelated dependencies.
+- The portal currently exposes three visible topic sections and quizzes; the selection email says four sections. Confirm the discrepancy with HR if a fourth remains unavailable after following the course.
+
+See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requirements](docs/REQUIREMENTS.md).
+
+## Release history
+
+### 0.1.0 — 10 December 2026
+
+Initial HTML/CSS/JavaScript implementation, explicit form workflow, conditional JPDB adapter, isolated local demo, validation and automated tests. Source published in OM2412/project-ledger-jpdb; live verification remains pending. No tagged release is claimed.
+
+## Sources
+
+- [Assigned course](https://labs.login2explore.com/course/view.php?id=14)
+- [Micro Project Work](https://labs.login2explore.com/mod/page/view.php?id=139)
+- [GitHub/README requirements](https://labs.login2explore.com/mod/page/view.php?id=140)
+- [Official JsonPowerDB command reference](https://login2explore.com/jpdb/docs.html)
+
+The implementation is original to this assisted exercise; source links describe the assignment and API, not copied candidate solutions.

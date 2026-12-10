@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalize, validate, validDate, controls, durationDays } from '../src/domain.js';
+const record = {'Project-ID':'PRJ-001','Project-Name':'Campus tools','Assigned-To':'Om','Assignment-Date':'2026-12-10',Deadline:'2026-12-12'};
+test('valid project and trimmed values',()=>{assert.equal(validate(record).valid,true);assert.equal(normalize({...record,'Project-Name':'  Tools  '})['Project-Name'],'Tools');});
+test('every required field, including whitespace, is validated',()=>{for(const key of Object.keys(record)){assert.ok(validate({...record,[key]:'   '}).errors[key]);}});
+test('primary key format and maximum length',()=>{for(const id of ['<script>','a b','A'.repeat(41)]) assert.ok(validate({...record,'Project-ID':id}).errors['Project-ID']);});
+test('real calendar dates rather than JS date rollover',()=>{assert.equal(validDate('2026-02-29'),false);assert.equal(validDate('2028-02-29'),true);assert.equal(validDate('2026-13-01'),false);assert.equal(validDate('2026-04-31'),false);assert.equal(validDate('0000-01-01'),false);});
+test('deadline ordering and same-day acceptance',()=>{assert.ok(validate({...record,Deadline:'2026-12-09'}).errors.Deadline);assert.equal(validate({...record,Deadline:'2026-12-10'}).valid,true);});
+test('field length limits',()=>{assert.ok(validate({...record,'Project-Name':'x'.repeat(121)}).errors['Project-Name']);assert.ok(validate({...record,'Assigned-To':'x'.repeat(101)}).errors['Assigned-To']);});
+test('controls match assignment states',()=>{assert.deepEqual(controls('idle'),{id:true,details:false,save:false,update:false,reset:false});assert.deepEqual(controls('create'),{id:false,details:true,save:true,update:false,reset:true});assert.deepEqual(controls('edit'),{id:false,details:true,save:false,update:true,reset:true});for(const mode of ['idle','create','edit'])assert.ok(Object.values(controls(mode,true)).every(x=>x===false));});
+test('duration uses calendar dates independent of daylight saving',()=>{assert.equal(durationDays(record),2);assert.equal(durationDays({...record,Deadline:'2026-12-10'}),0);assert.equal(durationDays({...record,Deadline:'2026-12-09'}),null);});
