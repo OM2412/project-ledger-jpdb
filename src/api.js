@@ -20,7 +20,7 @@ export function createClient({ token, fetcher = fetch, timeoutMs = 12000 }) {
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
     try {
       const response = await fetcher(`${API_ORIGIN}${path}`, {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
         credentials: 'omit', referrerPolicy: 'no-referrer', cache: 'no-store',
         signal: controller.signal,
         body: JSON.stringify({ token, dbName: DATABASE, rel: RELATION, ...body })
@@ -39,7 +39,7 @@ export function createClient({ token, fetcher = fetch, timeoutMs = 12000 }) {
     } catch (error) {
       if (error instanceof JpdbError) throw error;
       if (controller.signal.aborted) throw new JpdbError('Request timed out. For a write, the result may be unknown. Reset and look up the ID before retrying.');
-      throw new JpdbError('Network request failed. Check connectivity/CORS. For a write, look up the ID before retrying; it may already have completed.');
+      throw new JpdbError(path === '/api/irl' ? 'Lookup could not reach JsonPowerDB. Check connectivity, server availability or CORS; project details remain locked.' : 'Network request failed. Check connectivity/CORS. Before retrying this write, look up the ID; it may already have completed.');
     } finally { clearTimeout(timeout); }
   }
   return {

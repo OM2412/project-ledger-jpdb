@@ -21,7 +21,7 @@ function render() {
   const enabled = controls(mode,busy);
   inputs[0].disabled = !enabled.id;
   details.forEach(el => el.disabled = !enabled.details);
-  $('save').disabled = !enabled.save; $('update').disabled = !enabled.update; $('reset').disabled = !enabled.reset;
+  $('save').disabled = !enabled.save; $('update').disabled = !enabled.update; $('reset-form').disabled = !enabled.reset;
   $('project-form').setAttribute('aria-busy', String(busy));
   $('mode-toggle').disabled=busy; $('settings-open').disabled=busy;
   $('state-badge').textContent = busy ? 'Working…' : ({idle:'Ready to look up',create:'New project',edit:'Existing project'})[mode];
@@ -93,7 +93,7 @@ inputs[0].addEventListener('blur',event=>{
 $('project-form').addEventListener('submit',event=>event.preventDefault());
 $('save').addEventListener('click',()=>write('create'));
 $('update').addEventListener('click',()=>write('edit'));
-$('reset').addEventListener('click',()=>reset());
+$('reset-form').addEventListener('click',()=>reset());
 details.forEach(el=>el.addEventListener('input',()=>{el.removeAttribute('aria-invalid'); $(el.id+'-error').hidden=true;updateDuration();}));
 $('mode-toggle').addEventListener('click',()=>{
   if(mode!=='idle' && !confirm('Switching mode clears the current form. Continue?'))return;
