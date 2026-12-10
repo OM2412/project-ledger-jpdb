@@ -1,11 +1,18 @@
 import { DATABASE, RELATION } from './domain.js?v=0.1.1';
 export const API_ORIGIN = 'https://api.jsonpowerdb.com:5567';
 export class JpdbError extends Error {
-  constructor(message, status = 0) { super(message); this.name = 'JpdbError'; this.status = status; }
+  constructor(message, status = 0, outcomeUnknown = false) {
+    super(message);
+    this.name = 'JpdbError';
+    this.status = status;
+    this.outcomeUnknown = outcomeUnknown;
+  }
 }
-function parseData(data) {
+function parseData(data, outcomeUnknown) {
   if (typeof data !== 'string') return data;
-  try { return JSON.parse(data); } catch { throw new JpdbError('JsonPowerDB returned an unreadable record.'); }
+  try { return JSON.parse(data); } catch {
+    throw new JpdbError('JsonPowerDB returned unreadable data.', 0, outcomeUnknown);
+  }
 }
 // Only explicit missing-record/namespace messages count as absence. A generic
 // 400 can mean a malformed request and must never enable an accidental create.
@@ -18,6 +25,7 @@ export function createClient({ token, fetcher = fetch, timeoutMs = 12000 }) {
     if (!token) throw new JpdbError('Add your development connection token in Connection settings.');
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), timeoutMs);
+    const isWrite = path === '/api/iml/set';
     try {
       const response = await fetcher(`${API_ORIGIN}${path}`, {
         method: 'POST', headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
@@ -25,21 +33,32 @@ export function createClient({ token, fetcher = fetch, timeoutMs = 12000 }) {
         signal: controller.signal,
         body: JSON.stringify({ token, dbName: DATABASE, rel: RELATION, ...body })
       });
-      if (!response.ok) throw new JpdbError(`JsonPowerDB HTTP error (${response.status}). Check access and configuration.`, response.status);
+      if (!response.ok) {
+        const outcomeUnknown = isWrite && (response.status === 408 || response.status >= 500);
+        throw new JpdbError(`JsonPowerDB HTTP error (${response.status}). Check access and configuration.`, response.status, outcomeUnknown);
+      }
       let result;
-      try { result = await response.json(); } catch { throw new JpdbError('JsonPowerDB did not return valid JSON.'); }
-      if (!result || !Number.isInteger(result.status)) throw new JpdbError('Unexpected JsonPowerDB response format.');
+      try { result = await response.json(); } catch (error) {
+        if (controller.signal.aborted) throw error;
+        throw new JpdbError('JsonPowerDB did not return valid JSON.', 0, isWrite);
+      }
+      if (!result || !Number.isInteger(result.status)) {
+        throw new JpdbError('Unexpected JsonPowerDB response format.', 0, isWrite);
+      }
       if (allowMissing && isMissing(result)) return null;
       if (result.status !== 200) {
         if (result.status === 401 || result.status === 403) throw new JpdbError('Connection token was rejected. Check token permissions or reconnect.',result.status);
         // Do not echo server bodies: they may contain the submitted token/data.
-        throw new JpdbError(`JsonPowerDB rejected the request (${result.status}). Check relation/index setup and access permissions.`,result.status);
+        const outcomeUnknown = isWrite && (result.status === 408 || result.status >= 500);
+        throw new JpdbError(`JsonPowerDB rejected the request (${result.status}). Check relation/index setup and access permissions.`, result.status, outcomeUnknown);
       }
-      return parseData(result.data);
+      return parseData(result.data, isWrite);
     } catch (error) {
       if (error instanceof JpdbError) throw error;
-      if (controller.signal.aborted) throw new JpdbError('Request timed out. For a write, the result may be unknown. Reset and look up the ID before retrying.');
-      throw new JpdbError(path === '/api/irl' ? 'Lookup could not reach JsonPowerDB. Check connectivity, server availability or CORS; project details remain locked.' : 'Network request failed. Check connectivity/CORS. Before retrying this write, look up the ID; it may already have completed.');
+      if (controller.signal.aborted) {
+        throw new JpdbError(isWrite ? 'Request timed out. The write result may be unknown.' : 'Lookup timed out. Try again.', 0, isWrite);
+      }
+      throw new JpdbError(isWrite ? 'Network request failed during the write.' : 'Lookup could not reach JsonPowerDB. Check connectivity or server availability.', 0, isWrite);
     } finally { clearTimeout(timeout); }
   }
   return {

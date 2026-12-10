@@ -10,11 +10,11 @@ Prepared for **Om Singh Jadon** as an AI-assisted learning project. Review the i
 
 ## Try Project Ledger
 
-[**Try the sample demo**](https://om2412.github.io/project-ledger-jpdb/app.html?mode=demo) · [Project overview](https://om2412.github.io/project-ledger-jpdb/) · [Live workspace](https://om2412.github.io/project-ledger-jpdb/app.html) · [Verification results](docs/VERIFICATION_RESULTS.md)
+[**Create a sample project**](https://om2412.github.io/project-ledger-jpdb/app.html?mode=demo&sample=new) · [Edit a sample project](https://om2412.github.io/project-ledger-jpdb/app.html?mode=demo) · [Live workspace](https://om2412.github.io/project-ledger-jpdb/app.html) · [Verification results](docs/VERIFICATION_RESULTS.md)
 
 ![Project Ledger sample record in edit mode](assets/workspace-demo.webp)
 
-The demo opens an existing project. Change its assignee, select **Update project**, then select **Load sample project** to see your change during the current tab session. To try creating a record, enter a new ID and select **Look up**. The live workspace uses a development token entered by the user.
+The create demo opens a ready-to-save draft. Save it, then look up the same ID to see the record in the current tab. The edit demo opens `DEMO-101`. Change its assignee, select **Update project**, then select **Load sample project** to see your change. The live workspace uses a development token entered by the user.
 
 ```mermaid
 flowchart LR
@@ -49,12 +49,13 @@ The fixed HTTPS host matches the account verified in the user's developer dashbo
 
 | State | Enabled fields | Enabled form controls |
 | --- | --- | --- |
-| Initial/reset | Project ID only | None |
+| Initial/reset | Project ID only | Look up after entering an ID |
 | Looking up / writing | None | None |
 | New ID | Project details; ID locked | Save, Reset |
 | Existing ID | Project details; ID locked | Update, Reset |
+| Write outcome unknown | Project details; ID locked | Check stored record, Reset |
 
-Enter an ID and select **Look up** or press **Enter**. A successful save or update clears all fields and focuses Project ID. A failed write retains the entered data. The app explicitly warns about uncertain network outcomes: look the ID up again before retrying a write.
+Enter an ID and select **Look up** or press **Enter**. A successful save or update clears all fields and focuses Project ID. An unchanged update returns to the empty form without a database write. A failed write keeps the draft. When a response is lost, **Check stored record** fetches the same ID. If the stored values match the prior write, the app confirms them. If the record is still in its prior state, the app offers a retry. If the stored record has changed independently, the app keeps the draft and blocks further writes until reset.
 
 Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`, `Deadline`. Validation includes trimmed non-empty values, length limits, real calendar dates and deadline ordering. IDs remain case-sensitive. The calendar-day hint is calculated from the current form, not invented analytics.
 
@@ -63,6 +64,7 @@ Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`,
 - **Explicit UI modes:** `idle`, `create`, `edit`, with a busy flag. No guessing a record's existence after a network or generic API error.
 - **Asynchronous requests:** `fetch` with an AbortController timeout keeps the interface responsive. No synchronous AJAX or third-party script dependency.
 - **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. These are the documented conditional modes, avoiding the default blind-upsert behavior and relying on the server's primary-key rules. Live create, read and update were verified on the deployed form. Concurrent writes were outside those completed checks.
+- **Write recovery:** when the server outcome is unknown, the app reads the stored record before allowing another write. It compares the response with the submitted values and the original record and retains newer draft edits.
 - **Small modules:** `domain.js` handles validation/state rules; `api.js` owns database requests and a separate demo adapter; `app.js` connects them to the UI.
 - **Accessible basics:** native labels, keyboard operation, focus management, disabled states, a skip link, live status messages and field-level errors. No formal accessibility audit has been performed.
 - **Visible demo boundary:** demo mode is explicitly labelled, does not call the API and does not silently replace a failed live connection.
@@ -84,6 +86,10 @@ For this assignment, its JSON/REST interface lets the form work directly with th
 See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requirements](docs/REQUIREMENTS.md).
 
 ## Release history
+
+### 0.4.0 — 11 December 2026
+
+Added direct create and edit demos, a more compact workspace, and a reset on untouched updates. Added a read-back step for uncertain writes that preserves draft edits and prevents blind retries.
 
 ### 0.3.1 — 11 December 2026
 

@@ -4,7 +4,19 @@
 
 The user enters an ID. app.js validates it and calls api.js. The API sends a GET_BY_KEY request to the fixed JPDB HTTPS endpoint for COLLEGE-DB / PROJECT-TABLE. If found, the form enters edit mode. An explicit missing-record response enables create mode. Other failures leave details locked.
 
-Save and Update first validate every field. A conditional SET request creates or updates the matching primary key. On success the form returns to idle. On failure it keeps the user's values and gives a recovery instruction.
+Save and Update first validate every field. A conditional SET request creates or updates the matching primary key. On success the form returns to idle. An unchanged update also returns to idle without a request. After an uncertain write, **Check stored record** reads the same ID to confirm the submitted values, let the user retry if the stored state is unchanged, or block retries if the stored record has changed independently.
+
+## 75-second live walkthrough
+
+| Time | Screen action | What to say |
+| --- | --- | --- |
+| 0–10 s | Open the live workspace after configuring the development token. | “Project Ledger stores a project name, assignee and two dates against a unique project ID in JsonPowerDB.” |
+| 10–25 s | Enter a fresh synthetic ID, look it up, and point to the enabled Save action and locked ID. | “The app looks up the ID first. This one is available, so it opens a new record.” |
+| 25–40 s | Fill the four details and save. Show the success message and cleared form. | “Save creates the record and puts the cursor back on Project ID.” |
+| 40–55 s | Reload, reconnect off-record or pause the recording while entering the token, then look up the same ID. | “The same record comes back from COLLEGE-DB after reload.” |
+| 55–75 s | Change the assignee, update, then look up the ID again. | “The existing record uses Update. The second lookup shows the new assignee persisted.” |
+
+Use a fresh synthetic ID and test data. Keep the connection dialog, token and request logs outside the recording. To show the interface without a development account, use the separate create and edit sample links and describe the results as temporary browser data.
 
 ## Five things to explain in your own words
 
