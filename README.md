@@ -6,7 +6,7 @@ Prepared for **Om Singh Jadon** as an AI-assisted learning project. Review the i
 
 ## Current status
 
-**Educational prototype: 19/19 automated domain/API tests passed on 10 December 2026 (Node.js 24). Live create, read, update and persistence were verified on the deployed form against api.jsonpowerdb.com:5567.** The labelled local demo uses temporary, in-memory sample records and is separate from the verified live path. No performance, hiring, course-completion or production-readiness claims are made.
+**v0.4.0 verification:** 20/20 automated tests passed on Node.js 24. The deployed form saved, reloaded and updated a synthetic record on JsonPowerDB. Two attempts to create the same ID from separate tabs produced one success and one rejection, and a fresh lookup returned the successful record. [Verification details](docs/VERIFICATION_RESULTS.md)
 
 ## Try Project Ledger
 
@@ -63,7 +63,7 @@ Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`,
 
 - **Explicit UI modes:** `idle`, `create`, `edit`, with a busy flag. No guessing a record's existence after a network or generic API error.
 - **Asynchronous requests:** `fetch` with an AbortController timeout keeps the interface responsive. No synchronous AJAX or third-party script dependency.
-- **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. These are the documented conditional modes, avoiding the default blind-upsert behavior and relying on the server's primary-key rules. Live create, read and update were verified on the deployed form. Concurrent writes were outside those completed checks.
+- **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. In the observed duplicate-create test, the provider rejected one of the two attempts. Simultaneous edits to an existing record remain subject to the provider's update behavior.
 - **Write recovery:** when the server outcome is unknown, the app reads the stored record before allowing another write. It compares the response with the submitted values and the original record and retains newer draft edits.
 - **Small modules:** `domain.js` handles validation/state rules; `api.js` owns database requests and a separate demo adapter; `app.js` connects them to the UI.
 - **Accessible basics:** native labels, keyboard operation, focus management, disabled states, a skip link, live status messages and field-level errors. No formal accessibility audit has been performed.
@@ -76,8 +76,8 @@ For this assignment, its JSON/REST interface lets the form work directly with th
 
 ## Limitations and honest evaluation
 
-- Live create/read/update/reload, required-field validation, date ordering and rejected-token handling were verified on 10 December 2026. Automated tests still use mocks; see [verification results](docs/VERIFICATION_RESULTS.md) for the distinction.
-- Responsive widths of 390, 768 and 1440 CSS pixels were checked with no horizontal overflow. A full keyboard/screen-reader audit and an offline-write check remain pending.
+- Live create, read, update and reload were verified on v0.4.0. Tests with a simulated connection drop covered recovery and conflict handling. [Verification results](docs/VERIFICATION_RESULTS.md)
+- Responsive widths of 320, 390, 768 and 1440 CSS pixels were checked with no horizontal overflow. The keyboard checks cover the main form and validation flow. A screen-reader and cross-browser audit remain open.
 - A client-side token is visible to the page's user and browser tools. This is an educational development client, not a public multi-user app. A production version would require appropriate server-side credential isolation and per-user authorization.
 - There is no change-version/optimistic-concurrency feature; another editor could overwrite a record between lookup and update. A larger system would need a provider-supported version check.
 - This micro-project intentionally does not add delete, dashboards with fabricated statistics, AI features or unrelated dependencies.

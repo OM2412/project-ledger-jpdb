@@ -1,6 +1,22 @@
 # Observed verification results
 
-Date: **10 December 2026**. These observations were made in the user's connected Chrome browser against the GitHub Pages deployment, using the user's approved development token. The token is not included here or in the source.
+## Version 0.4.0 · 11 December 2026
+
+| Check | Environment | Observed result |
+| --- | --- | --- |
+| Test suite | Node.js 24 | 20 passed, 0 failed. |
+| Create and reload | Deployed GitHub Pages and live JsonPowerDB | Saved `QA-VIDEO-MXHZFL74`, reloaded the tab, reconnected and retrieved `Synthetic QA Team` as the assignee. |
+| Update and read back | Deployed GitHub Pages and live JsonPowerDB | Updated the assignee to `QA Verification Team`, then retrieved the new value by ID. |
+| Duplicate creation from two tabs | Deployed GitHub Pages and live JsonPowerDB | Both tabs found `QA-DUP-MXHZFL74` available before saving. The provider accepted tab A, rejected tab B with status 400, and a fresh lookup returned `Synthetic QA Tab A`. This covers the observed duplicate-create attempt. Concurrent updates are a separate case. |
+| Demo and form controls | Headless Chromium | Direct create and edit links, in-tab demo persistence, reset on an unchanged update, validation focus, and keyboard lookup/update passed. No outbound JsonPowerDB requests were made in demo mode. |
+| Form layout | Headless Chromium | Checked 320, 390, 768 and 1440 CSS-pixel widths. No horizontal overflow, and the live Project ID control was above the fold at each width. |
+| Interrupted writes | Headless Chromium with simulated API responses | After a lost response following a write, the recheck confirmed stored fields without resubmitting. A dropped write allowed retry after an unchanged read. A conflicting value blocked retry while keeping the draft visible. Edits made after a dropped response were preserved when the original write was confirmed. |
+
+The two `QA-` records contain synthetic values and remain available for inspection. Interrupted-response behavior was exercised in a controlled browser test. The external network connection was available during the authenticated provider checks.
+
+## Original integration · 10 December 2026
+
+These observations were made in Chrome against the GitHub Pages deployment, using the user's approved development token.
 
 ## Environment
 
@@ -35,7 +51,7 @@ Date: **10 December 2026**. These observations were made in the user's connected
 2. Browser caches briefly mixed new HTML with old JavaScript. Added versioned asset URLs.
 3. The initial application/json transport failed to reach the API from the deployed page. Switched to a simple text/plain JSON-body request. Real retrieval and conditional writes then succeeded. No browser security setting was disabled.
 
-## Still pending / not claimed
+## Pending after the original integration
 
 - Two-tab conditional duplicate-create test: interrupted before completion. No concurrency guarantee is claimed.
 - Live offline/timeout write-outcome recovery test. Local mocked timeout handling passes.
