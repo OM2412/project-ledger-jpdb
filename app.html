@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light">
   <title>Workspace · Project Ledger</title>
   <link rel="icon" href="assets/ledger-favicon.png" type="image/png">
-  <link rel="stylesheet" href="styles.css?v=0.3.0">
-  <script type="module" src="src/app.js?v=0.2.0"></script>
+  <link rel="stylesheet" href="styles.css?v=0.3.1">
+  <script type="module" src="src/app.js?v=0.3.1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to project form</a>
@@ -28,13 +28,13 @@
           <header class="card-header"><div><span class="eyebrow">PROJECT DETAILS</span><h2 id="form-heading">Start with a project ID</h2></div><span id="state-badge" class="state">Ready to look up</span></header>
           <div id="status" class="status info" role="status" aria-live="polite">Enter a project ID and choose Look up.</div>
           <form id="project-form" novalidate aria-describedby="status">
-            <div class="field key-field"><label for="project-id">Project ID <span aria-hidden="true">*</span></label><div class="lookup-row"><div class="key-input"><span aria-hidden="true">#</span><input id="project-id" name="Project-ID" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. PRJ-001" aria-describedby="id-help project-id-error" required></div><button id="lookup" class="secondary" type="button">Look up</button></div><p id="id-help" class="hint">Unique and case-sensitive. Use letters, numbers, hyphens or underscores.</p><p id="project-id-error" class="error" hidden></p><button id="sample-load" class="quiet" type="button" hidden>Load sample project</button></div>
-            <div class="divider"><span>Then fill in the details</span></div>
+            <div class="field key-field"><label for="project-id">Project ID <span aria-hidden="true">*</span></label><div class="lookup-row"><div class="key-input"><span aria-hidden="true">#</span><input id="project-id" enterkeyhint="go" name="Project-ID" maxlength="40" autocomplete="off" spellcheck="false" placeholder="e.g. PRJ-001" aria-describedby="id-help project-id-error" required></div><button id="lookup" class="secondary" type="button">Look up</button></div><p id="id-help" class="hint">Unique and case-sensitive. Enter an ID, then press Enter or choose Look up.</p><p id="project-id-error" class="error" hidden></p><button id="sample-load" class="quiet" type="button" hidden>Load sample project</button></div>
+            <div class="divider"><span>All project details are required</span></div>
             <div class="field"><label for="project-name">Project name <span aria-hidden="true">*</span></label><input id="project-name" name="Project-Name" maxlength="120" placeholder="What are you building?" aria-describedby="project-name-error" required disabled><p id="project-name-error" class="error" hidden></p></div>
             <div class="field"><label for="assigned-to">Assigned to <span aria-hidden="true">*</span></label><input id="assigned-to" name="Assigned-To" maxlength="100" placeholder="Person or team responsible" aria-describedby="assigned-to-error" required disabled><p id="assigned-to-error" class="error" hidden></p></div>
             <div class="date-grid"><div class="field"><label for="assignment-date">Assignment date <span aria-hidden="true">*</span></label><input type="date" id="assignment-date" name="Assignment-Date" aria-describedby="assignment-date-error" required disabled><p id="assignment-date-error" class="error" hidden></p></div><div class="field"><label for="deadline">Deadline <span aria-hidden="true">*</span></label><input type="date" id="deadline" name="Deadline" aria-describedby="deadline-error" required disabled><p id="deadline-error" class="error" hidden></p></div></div>
             <p id="duration" class="duration">The deadline must be on or after the assignment date.</p>
-            <div class="actions"><button id="save" class="primary" type="button" disabled>Save project <span aria-hidden="true">↗</span></button><button id="update" class="secondary" type="button" disabled>Update project</button><button id="reset-form" class="reset" type="button" disabled>Reset form</button></div>
+            <div class="actions"><button id="save" class="primary" type="button" disabled>Save project</button><button id="update" class="secondary" type="button" disabled>Update project</button><button id="reset-form" class="reset" type="button" disabled>Reset form</button></div>
             <p class="hint bottom-hint">All fields are required. Successful saves and updates return to an empty form.</p>
           </form>
         </section>
@@ -43,7 +43,7 @@
           <section class="storage-card"><span class="eyebrow">DATA DESTINATION</span><h3>COLLEGE-DB</h3><p>PROJECT-TABLE</p><hr><dl><div><dt>Primary key</dt><dd>Project-ID</dd></div><div><dt>Mode</dt><dd id="mode-label">Live JsonPowerDB</dd></div></dl><p id="storage-note" class="hint">Connection token stays in memory for this page session.</p></section>
         </aside>
       </div>
-      <footer class="page-footer"><span>Project Ledger / v0.2.0</span><span>HTML · CSS · JavaScript · JsonPowerDB</span></footer>
+      <footer class="page-footer"><span>Project Ledger / v0.3.1</span><span>HTML · CSS · JavaScript · JsonPowerDB</span></footer>
     </main>
   </div>
   <dialog id="settings" aria-labelledby="settings-title"><form id="connection-form"><h2 id="settings-title">Connect to JsonPowerDB</h2><p>Use a development token from your own JsonPowerDB account. It is sent only to <b>api.jsonpowerdb.com:5567</b> and is not saved to browser storage.</p><label for="token">Connection token</label><input id="token" type="password" autocomplete="off" spellcheck="false" required><p class="hint">A browser-based demo cannot hide its token from its own user. Use test data only.</p><div class="dialog-actions"><button id="settings-close" type="button" class="secondary">Cancel</button><button id="disconnect" type="button" class="secondary">Forget token</button><button type="submit" class="primary">Use token</button></div></form></dialog>

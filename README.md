@@ -85,6 +85,10 @@ See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requ
 
 ## Release history
 
+### 0.3.1 — 11 December 2026
+
+Added Enter-key submission from text detail fields, state-specific loading labels, a prominent Update action, assignment-date guidance in the deadline picker, and larger mobile controls. Date constraints clear on reset. Existing API and validation tests pass.
+
 ### Branding update — 10 December 2026
 
 Added the Project Ledger logo to the landing page, workspace and browser tab. The landing page uses a short logo animation that respects reduced-motion settings, and includes a creator profile with a LinkedIn link. Verified the updated landing page and demo on desktop and mobile.

@@ -13,3 +13,24 @@
   .topbar { flex-wrap: wrap; gap: 5px; }
   .breadcrumb { display: inline; }
 }
+
+/* Form states and touch targets */
+.form-card, .context-column, .field, .date-grid > * { min-width: 0; }
+.state[data-mode="create"] { background: #eef4dc; border-color: #bdcd91; color: #3d5728; }
+.state[data-mode="edit"] { background: #e5f1eb; border-color: #afccba; color: #20533c; }
+.state[data-mode="busy"] { background: #f6efdc; border-color: #dbc897; color: #705c27; }
+button { transition: background-color .15s ease, border-color .15s ease; }
+.secondary:hover:not(:disabled) { background: #f0f5ed; border-color: #78967e; }
+.reset:hover:not(:disabled), .quiet:hover:not(:disabled) { color: #153a37; background: #eaf0e5; }
+input:enabled:hover { border-color: #8aa293; }
+input[aria-invalid="true"] { border-color: #b04738; background: #fffafa; }
+form[aria-busy="true"] { cursor: progress; }
+.quiet { min-height: 44px; }
+@media (max-width: 850px) {
+  input { font-size: 16px; }
+  .primary, .secondary, .reset { min-height: 46px; }
+  .actions .primary, .actions .secondary { flex: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button { transition: none; }
+}

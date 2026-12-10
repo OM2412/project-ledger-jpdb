@@ -29,6 +29,11 @@ function render() {
   $('project-form').setAttribute('aria-busy', String(busy));
   $('mode-toggle').disabled=busy; $('settings-open').disabled=busy;
   $('state-badge').textContent = busy ? 'Working…' : ({idle:'Ready to look up',create:'New project',edit:'Existing project'})[mode];
+  $('state-badge').dataset.mode = busy ? 'busy' : mode;
+  $('lookup').textContent = busy && mode === 'idle' ? 'Looking up…' : 'Look up';
+  $('save').textContent = busy && mode === 'create' ? 'Saving…' : 'Save project';
+  $('update').textContent = busy && mode === 'edit' ? 'Updating…' : 'Update project';
+  $('update').className = mode === 'edit' ? 'primary' : 'secondary';
   $('form-heading').textContent = ({idle:'Start with a project ID',create:'Give your project a home',edit:'Keep your project up to date'})[mode];
   $('connection-badge').textContent = demo ? 'Local demo · no API' : liveToken ? 'Live · token configured' : 'Live · setup needed';
   $('mode-toggle').textContent = demo ? 'Return to live mode' : 'Try local demo';
@@ -39,6 +44,7 @@ function render() {
 function reset(message='Enter a project ID and choose Look up.',kind='info', focus=true) {
   operation++; busy=false; mode='idle'; activeId=''; lastSnapshot='';
   $('project-form').reset(); clearErrors(); $('duration').textContent='The deadline must be on or after the assignment date.';
+  $('deadline').removeAttribute('min');
   render(); notify(message,kind);
   if (focus) inputs[0].focus();
 }
@@ -76,6 +82,8 @@ async function lookup(focus = true) {
   finally { if (ticket===operation) {busy=false;render();updateDuration();if(mode!=='idle' && focus) details[0].focus();else if(focus) inputs[0].focus();} }
 }
 function updateDuration() {
+  const assignmentDate = $('assignment-date').value;
+  $('deadline').min = assignmentDate;
   const days=durationDays(data());
   $('duration').textContent=days===null ? 'The deadline must be on or after the assignment date.' : days===0 ? 'Same-day assignment and deadline.' : `${days} calendar day${days===1?'':'s'} between assignment and deadline.`;
 }
@@ -98,11 +106,21 @@ $('sample-load').addEventListener('click',()=>{
   inputs[0].value='DEMO-101';
   lookup();
 });
-$('project-form').addEventListener('submit',event=>event.preventDefault());
+$('project-form').addEventListener('submit', event => {
+  event.preventDefault();
+  if (mode === 'idle') lookup();
+  else write(mode);
+});
 $('save').addEventListener('click',()=>write('create'));
 $('update').addEventListener('click',()=>write('edit'));
 $('reset-form').addEventListener('click',()=>reset());
 details.forEach(el=>el.addEventListener('input',()=>{el.removeAttribute('aria-invalid'); $(el.id+'-error').hidden=true;updateDuration();}));
+details.forEach(el => el.addEventListener('keydown', event => {
+  if (event.key === 'Enter' && el.type !== 'date') {
+    event.preventDefault();
+    $('project-form').requestSubmit();
+  }
+}));
 $('mode-toggle').addEventListener('click',()=>{
   if(mode!=='idle' && !confirm('Switching mode clears the current form. Continue?'))return;
   demo=!demo;reset(demo?'Local demo only. Look up DEMO-101, or enter a new ID.':'Live mode. Configure a token before looking up a project.');
