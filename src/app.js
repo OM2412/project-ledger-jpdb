@@ -1,5 +1,5 @@
-import { controls, validateId, validate, durationDays, normalize } from './domain.js';
-import { createClient, createDemoClient } from './api.js';
+import { controls, validateId, validate, durationDays, normalize } from './domain.js?v=0.1.1';
+import { createClient, createDemoClient } from './api.js?v=0.1.1';
 
 const $ = id => document.getElementById(id);
 const inputIds = ['project-id','project-name','assigned-to','assignment-date','deadline'];

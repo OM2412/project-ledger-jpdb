@@ -6,8 +6,8 @@
   <meta name="color-scheme" content="light">
   <title>Project Ledger | JsonPowerDB</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles.css">
-  <script type="module" src="src/app.js"></script>
+  <link rel="stylesheet" href="styles.css?v=0.1.1">
+  <script type="module" src="src/app.js?v=0.1.1"></script>
 </head>
 <body>
   <a class="skip" href="#main">Skip to project form</a>
@@ -44,7 +44,7 @@
           <section class="review-card"><h3>Try it before connecting</h3><p>Switch to the labelled local demo. Look up <code>DEMO-101</code> to edit a sample, or use a new ID to create one.</p></section>
         </aside>
       </div>
-      <footer class="page-footer"><span>Project Ledger / v0.1.0</span><span>HTML · CSS · JavaScript · JsonPowerDB</span></footer>
+      <footer class="page-footer"><span>Project Ledger / v0.1.1</span><span>HTML · CSS · JavaScript · JsonPowerDB</span></footer>
     </main>
   </div>
   <dialog id="settings" aria-labelledby="settings-title"><form id="connection-form"><h2 id="settings-title">Connect to JsonPowerDB</h2><p>Use a development token from your own JsonPowerDB account. It is sent only to <b>api.jsonpowerdb.com:5567</b> and is not saved to browser storage.</p><label for="token">Connection token</label><input id="token" type="password" autocomplete="off" spellcheck="false" required><p class="hint">A browser-based demo cannot hide its token from its own user. Use test data only.</p><div class="dialog-actions"><button id="settings-close" type="button" class="secondary">Cancel</button><button id="disconnect" type="button" class="secondary">Forget token</button><button type="submit" class="primary">Use token</button></div></form></dialog>

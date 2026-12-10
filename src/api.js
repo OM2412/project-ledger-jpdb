@@ -1,4 +1,4 @@
-import { DATABASE, RELATION } from './domain.js';
+import { DATABASE, RELATION } from './domain.js?v=0.1.1';
 export const API_ORIGIN = 'https://api.jsonpowerdb.com:5567';
 export class JpdbError extends Error {
   constructor(message, status = 0) { super(message); this.name = 'JpdbError'; this.status = status; }
