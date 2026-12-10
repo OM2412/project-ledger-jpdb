@@ -8,10 +8,21 @@ Prepared for **Om Singh Jadon** as an AI-assisted learning project. Review the i
 
 **Educational prototype: 19/19 automated domain/API tests passed on 10 December 2026 (Node.js 24). Live create, read, update and persistence were verified on the deployed form against api.jsonpowerdb.com:5567.** The labelled local demo uses temporary, in-memory sample records and is separate from the verified live path. No performance, hiring, course-completion or production-readiness claims are made.
 
-## Links
+## Try Project Ledger
 
-- [Source repository](https://github.com/OM2412/project-ledger-jpdb)
-- [Live form and labelled local demo](https://om2412.github.io/project-ledger-jpdb/)
+[**Try the sample demo**](https://om2412.github.io/project-ledger-jpdb/app.html?mode=demo) · [Project overview](https://om2412.github.io/project-ledger-jpdb/) · [Live workspace](https://om2412.github.io/project-ledger-jpdb/app.html) · [Verification results](docs/VERIFICATION_RESULTS.md)
+
+![Project Ledger sample record in edit mode](assets/workspace-demo.webp)
+
+The demo opens an existing project. Change its assignee, select **Update project**, then select **Load sample project** to see your change during the current tab session. To try creating a record, enter a new ID and select **Look up**. The live workspace uses a development token entered by the user.
+
+```mermaid
+flowchart LR
+    form["Browser form"] --> state["Form state and validation"]
+    state --> adapter{"Storage mode"}
+    adapter --> jpdb["JsonPowerDB API"]
+    adapter --> demo["Sample data in tab memory"]
+```
 
 ## Run locally
 
@@ -21,7 +32,7 @@ No framework, package install or build step is needed. Use Python 3 and a modern
 python3 -m http.server 8080 --bind 127.0.0.1
 ```
 
-Open `http://127.0.0.1:8080`. Serve over HTTP rather than double-clicking `index.html`, because the app uses ES modules. Alternatively run `npm start`. To run the unit tests, use Node.js 20+ and `npm test`.
+Open `http://127.0.0.1:8080` for the overview or `/app.html` for the workspace. Serve over HTTP rather than double-clicking `index.html`, because the app uses ES modules. Alternatively run `npm start`. To run the unit tests, use Node.js 20+ and `npm test`.
 
 ## Live setup
 
@@ -43,7 +54,7 @@ The fixed HTTPS host matches the account verified in the user's developer dashbo
 | New ID | Project details; ID locked | Save, Reset |
 | Existing ID | Project details; ID locked | Update, Reset |
 
-Enter an ID and press **Enter**, or leave the ID field. A successful save or update clears all fields and focuses Project ID. A failed write retains the entered data. The app explicitly warns about uncertain network outcomes: look the ID up again before retrying a write.
+Enter an ID and select **Look up** or press **Enter**. A successful save or update clears all fields and focuses Project ID. A failed write retains the entered data. The app explicitly warns about uncertain network outcomes: look the ID up again before retrying a write.
 
 Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`, `Deadline`. Validation includes trimmed non-empty values, length limits, real calendar dates and deadline ordering. IDs remain case-sensitive. The calendar-day hint is calculated from the current form, not invented analytics.
 
@@ -51,7 +62,7 @@ Required fields: `Project-ID`, `Project-Name`, `Assigned-To`, `Assignment-Date`,
 
 - **Explicit UI modes:** `idle`, `create`, `edit`, with a busy flag. No guessing a record's existence after a network or generic API error.
 - **Asynchronous requests:** `fetch` with an AbortController timeout keeps the interface responsive. No synchronous AJAX or third-party script dependency.
-- **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. These are the documented conditional modes, avoiding the default blind-upsert behavior and relying on the server's primary-key rules. Live behavior is not yet verified. Course PUT/UPDATE concepts should still be studied independently.
+- **Conditional writes:** `GET_BY_KEY` looks up the indexed ID. `SET` with `type: PUT` creates, while `type: UPDATE` updates at `/api/iml/set`, both with `primaryKey: Project-ID`. These are the documented conditional modes, avoiding the default blind-upsert behavior and relying on the server's primary-key rules. Live create, read and update were verified on the deployed form. Concurrent writes were outside those completed checks.
 - **Small modules:** `domain.js` handles validation/state rules; `api.js` owns database requests and a separate demo adapter; `app.js` connects them to the UI.
 - **Accessible basics:** native labels, keyboard operation, focus management, disabled states, a skip link, live status messages and field-level errors. No formal accessibility audit has been performed.
 - **Visible demo boundary:** demo mode is explicitly labelled, does not call the API and does not silently replace a failed live connection.
@@ -73,6 +84,10 @@ For this assignment, its JSON/REST interface lets the form work directly with th
 See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requirements](docs/REQUIREMENTS.md).
 
 ## Release history
+
+### 0.2.0 — 10 December 2026
+
+Added a project overview with a real screenshot, a direct link that opens the sample record, and a dedicated live workspace. Added an explicit lookup action and a sample-loading button.
 
 ### 0.1.1 — 10 December 2026
 

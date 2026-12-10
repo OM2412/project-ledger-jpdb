@@ -5,7 +5,8 @@ const $ = id => document.getElementById(id);
 const inputIds = ['project-id','project-name','assigned-to','assignment-date','deadline'];
 const inputs = inputIds.map($);
 const details = inputs.slice(1);
-let mode = 'idle', busy = false, liveToken = '', demo = false;
+const startInDemo = new URLSearchParams(window.location.search).get('mode') === 'demo';
+let mode = 'idle', busy = false, liveToken = '', demo = startInDemo;
 let activeId = '', lastSnapshot = '', operation = 0;
 let demoClient = createDemoClient();
 function data() { return Object.fromEntries(inputs.map(el => [el.name,el.value])); }
@@ -20,6 +21,9 @@ function clearErrors() {
 function render() {
   const enabled = controls(mode,busy);
   inputs[0].disabled = !enabled.id;
+  $('lookup').disabled = !enabled.id;
+  $('sample-load').hidden = !demo || mode !== 'idle';
+  $('sample-load').disabled = busy;
   details.forEach(el => el.disabled = !enabled.details);
   $('save').disabled = !enabled.save; $('update').disabled = !enabled.update; $('reset-form').disabled = !enabled.reset;
   $('project-form').setAttribute('aria-busy', String(busy));
@@ -32,10 +36,11 @@ function render() {
   $('mode-label').textContent = demo ? 'Local demo (in memory)' : 'Live JsonPowerDB';
   $('storage-note').textContent = demo ? 'Demo records exist only in this tab. No database calls.' : 'Connection token stays in memory for this page session.';
 }
-function reset(message='Enter a project ID, then press Enter or leave the field to check it.',kind='info') {
+function reset(message='Enter a project ID and choose Look up.',kind='info', focus=true) {
   operation++; busy=false; mode='idle'; activeId=''; lastSnapshot='';
   $('project-form').reset(); clearErrors(); $('duration').textContent='The deadline must be on or after the assignment date.';
-  render(); notify(message,kind); inputs[0].focus();
+  render(); notify(message,kind);
+  if (focus) inputs[0].focus();
 }
 function showErrors(errors) {
   let first;
@@ -45,10 +50,13 @@ function showErrors(errors) {
   }
   first?.focus();
 }
-async function lookup() {
+async function lookup(focus = true) {
   if (busy || mode !== 'idle') return;
   clearErrors(); const id=inputs[0].value.trim(); inputs[0].value=id;
-  if (!id) return;
+  if (!id) {
+    showErrors({'Project-ID':'Enter a project ID.'});
+    return;
+  }
   const error=validateId(id);
   if (error) {showErrors({'Project-ID':error}); notify('Check the project ID format.','error');return;}
   if (!demo && !liveToken) { notify('Add your development token in Connection settings, or try the labelled local demo.','error'); return; }
@@ -65,7 +73,7 @@ async function lookup() {
       mode='create'; notify(`${id} is available. Fill every field, then save.`);
     }
   } catch (error) { if (ticket===operation) {mode='idle';notify(error.message,'error');} }
-  finally { if (ticket===operation) {busy=false;render();updateDuration();if(mode!=='idle') details[0].focus();else inputs[0].focus();} }
+  finally { if (ticket===operation) {busy=false;render();updateDuration();if(mode!=='idle' && focus) details[0].focus();else if(focus) inputs[0].focus();} }
 }
 function updateDuration() {
   const days=durationDays(data());
@@ -85,9 +93,9 @@ async function write(expectedMode) {
   } catch(error) {busy=false;render();notify(error.message,'error');}
 }
 inputs[0].addEventListener('keydown',event=>{if(event.key==='Enter'){event.preventDefault();lookup();}});
-inputs[0].addEventListener('blur',event=>{
-  // Clicking setup/demo must not trigger a lookup before changing connections.
-  if (['settings-open','mode-toggle'].includes(event.relatedTarget?.id)) return;
+$('lookup').addEventListener('click',()=>lookup());
+$('sample-load').addEventListener('click',()=>{
+  inputs[0].value='DEMO-101';
   lookup();
 });
 $('project-form').addEventListener('submit',event=>event.preventDefault());
@@ -109,4 +117,8 @@ $('connection-form').addEventListener('submit',event=>{
   reset('Token configured (not yet verified). Enter a project ID to test the connection.');
 });
 $('disconnect').addEventListener('click',()=>{liveToken='';$('settings').close();demo=false;reset('Token forgotten. No credentials are stored in this app.');});
-reset();
+reset(undefined, 'info', !startInDemo);
+if (startInDemo) {
+  inputs[0].value = 'DEMO-101';
+  lookup(false);
+}

@@ -4,3 +4,12 @@
 @media(max-width:850px){.sidebar{position:static;width:100%;padding:18px 22px;display:block}.brand{font-size:16px;line-height:1.05}.brand br{display:none}.brand b{margin-left:5px}.brand-mark{width:32px;height:32px;font-size:12px}.sidebar>.eyebrow,.nav-item,.sidebar-note,.sidebar footer{display:none}.workspace{margin:0}.topbar{padding:12px 22px;min-height:65px}.breadcrumb{display:none}.top-actions{width:100%;justify-content:space-between;gap:8px}main{padding:27px 20px 15px}.content-grid{grid-template-columns:1fr}.card-header{flex-direction:row;align-items:center}.context-column{display:grid;grid-template-columns:1fr 1fr}.review-card{grid-column:1/-1}.guide-card li{margin-bottom:14px}.guide-card h2{margin-bottom:17px}}
 @media(max-width:480px){.card-header{padding:20px;flex-direction:column;align-items:flex-start}.status{margin:17px 20px 0}form#project-form{padding:22px 20px}.date-grid{grid-template-columns:1fr;gap:0}.context-column{grid-template-columns:1fr}.page-footer{flex-direction:column;gap:5px}.actions{gap:8px}.primary,.secondary,.reset{padding:10px 12px}.reset{margin-left:0}.top-actions{justify-content:flex-start;gap:12px}.top-actions .badge{width:100%;text-align:center}.page-heading h1{letter-spacing:-1px}.dialog-actions button{flex:1}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important}}
+
+.lookup-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.lookup-row .secondary { min-height: 46px; }
+#sample-load { min-height: 44px; }
+.breadcrumb { text-underline-offset: 4px; }
+@media (max-width: 850px) {
+  .topbar { flex-wrap: wrap; gap: 5px; }
+  .breadcrumb { display: inline; }
+}

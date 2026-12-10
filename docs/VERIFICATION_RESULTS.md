@@ -15,7 +15,7 @@ Date: **10 December 2026**. These observations were made in the user's connected
 
 | Check | Observed result |
 | --- | --- |
-| Correct developer account | Dashboard displayed omjadon242@gmail.com on api.jsonpowerdb.com:5567 |
+| Correct developer account | Developer dashboard showed the expected signed-in account on api.jsonpowerdb.com:5567 |
 | Namespace/bootstrap | The provider's Insert UI created a clearly labelled SAMPLE-101 test record and returned status 200 |
 | Real record lookup | Deployed form loaded SAMPLE-101; ID disabled, details populated, Save disabled, Update and Reset enabled |
 | Real record update | Changed the sample assignee; form reported successful update and returned to empty state |

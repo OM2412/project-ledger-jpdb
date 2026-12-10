@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const html=readFileSync(new URL('../app.html',import.meta.url),'utf8');
 test('form elements cannot shadow native form methods',()=>{
   const ids=[...html.matchAll(/\b(?:id|name)="([^"]+)"/g)].map(x=>x[1]);
   for(const reserved of ['reset','submit','requestSubmit','checkValidity','reportValidity'])assert.ok(!ids.includes(reserved),reserved+' would shadow a form method');
