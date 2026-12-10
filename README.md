@@ -79,7 +79,7 @@ For this assignment, its JSON/REST interface lets the form work directly with th
 - A client-side token is visible to the page's user and browser tools. This is an educational development client, not a public multi-user app. A production version would require appropriate server-side credential isolation and per-user authorization.
 - There is no change-version/optimistic-concurrency feature; another editor could overwrite a record between lookup and update. A larger system would need a provider-supported version check.
 - This micro-project intentionally does not add delete, dashboards with fabricated statistics, AI features or unrelated dependencies.
-- The portal currently exposes three visible topic sections and quizzes; the selection email says four sections. Confirm the discrepancy with HR if a fourth remains unavailable after following the course.
+- The course has four sections. The final Quiz and Certificate section unlocks after the three prerequisite section tests are marked complete. Course and quiz completion must be verified separately from this repository.
 
 See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requirements](docs/REQUIREMENTS.md).
 
