@@ -8,7 +8,9 @@ Dear HR Team,
 
 I have completed the assigned JsonPowerDB course work and quizzes. My micro-project, Project Ledger, is a Project Management Form using COLLEGE-DB and PROJECT-TABLE.
 
-GitHub repository: [insert verified repository URL]
+GitHub repository: https://github.com/OM2412/project-ledger-jpdb
+
+Live demo: https://om2412.github.io/project-ledger-jpdb/app.html?mode=demo
 
 Thank you for the opportunity. Please let me know the next steps.
 

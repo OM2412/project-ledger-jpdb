@@ -85,6 +85,10 @@ See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requ
 
 ## Release history
 
+### Branding update — 10 December 2026
+
+Added the Project Ledger logo to the landing page, workspace and browser tab. The landing page uses a short logo animation that respects reduced-motion settings, and includes a creator profile with a LinkedIn link. Verified the updated landing page and demo on desktop and mobile.
+
 ### 0.2.0 — 10 December 2026
 
 Added a project overview with a real screenshot, a direct link that opens the sample record, and a dedicated live workspace. Added an explicit lookup action and a sample-loading button.
