@@ -13,7 +13,7 @@ Source: Login2Xplore course Micro Project Work page, viewed 10 December 2026. Th
 | Existing ID cannot be edited | ID disabled in edit state |
 | No empty data | Trimmed required-field validation |
 | Successful control action returns to initial form | Save/update success and Reset |
-| Code on GitHub; README includes title/description/benefits/release history | Local README provided; publication pending |
+| Code on GitHub; README includes title/description/benefits/release history | Source and README published under OM2412/project-ledger-jpdb |
 
 The UI does not reset after a failed save/update, to preserve user work and show a useful error. The form also locks a new ID after lookup to keep the lookup result tied to the submitted record.
 

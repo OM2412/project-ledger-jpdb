@@ -6,7 +6,12 @@ Prepared for **Om Singh Jadon** as an AI-assisted learning project. Review the i
 
 ## Current status
 
-**Prototype: 17/17 automated domain/API tests passed on 10 December 2026 (Node.js 24). Live integration is pending a developer account and connection token.** The labelled local demo uses temporary, in-memory sample records; it is not evidence of a successful JsonPowerDB integration. No performance, hiring, course-completion or production-readiness claims are made.
+**Educational prototype: 19/19 automated domain/API tests passed on 10 December 2026 (Node.js 24). Live create, read, update and persistence were verified on the deployed form against api.jsonpowerdb.com:5567.** The labelled local demo uses temporary, in-memory sample records and is separate from the verified live path. No performance, hiring, course-completion or production-readiness claims are made.
+
+## Links
+
+- [Source repository](https://github.com/OM2412/project-ledger-jpdb)
+- [Live form and labelled local demo](https://om2412.github.io/project-ledger-jpdb/)
 
 ## Run locally
 
@@ -58,8 +63,8 @@ For this assignment, its JSON/REST interface lets the form work directly with th
 
 ## Limitations and honest evaluation
 
-- Live create/read/update/reload verification is outstanding. Tests use mocked HTTP responses and a separate demo adapter.
-- UI layout, keyboard behavior and mobile rendering still need real-browser verification before submission.
+- Live create/read/update/reload, required-field validation, date ordering and rejected-token handling were verified on 10 December 2026. Automated tests still use mocks; see [verification results](docs/VERIFICATION_RESULTS.md) for the distinction.
+- Responsive widths of 390, 768 and 1440 CSS pixels were checked with no horizontal overflow. A full keyboard/screen-reader audit and an offline-write check remain pending.
 - A client-side token is visible to the page's user and browser tools. This is an educational development client, not a public multi-user app. A production version would require appropriate server-side credential isolation and per-user authorization.
 - There is no change-version/optimistic-concurrency feature; another editor could overwrite a record between lookup and update. A larger system would need a provider-supported version check.
 - This micro-project intentionally does not add delete, dashboards with fabricated statistics, AI features or unrelated dependencies.
@@ -69,9 +74,13 @@ See [test plan](docs/TEST_PLAN.md), [walkthrough](docs/WALKTHROUGH.md) and [requ
 
 ## Release history
 
+### 0.1.1 — 10 December 2026
+
+Fixed native form-reset method shadowing, versioned browser assets and changed transport to a simple JSON-body request. Live CRUD/persistence and responsive checks completed; 19 local tests pass. The two-tab duplicate-create check remains pending.
+
 ### 0.1.0 — 10 December 2026
 
-Initial HTML/CSS/JavaScript implementation, explicit form workflow, conditional JPDB adapter, isolated local demo, validation and automated tests. Source published in OM2412/project-ledger-jpdb; live verification remains pending. No tagged release is claimed.
+Initial HTML/CSS/JavaScript implementation, explicit form workflow, conditional JPDB adapter, isolated local demo, validation and automated tests. Source published in OM2412/project-ledger-jpdb; initial live verification was pending at this version. No tagged release is claimed.
 
 ## Sources
 
